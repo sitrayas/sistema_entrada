@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buscar Entrada</title>
+<link rel="stylesheet" href="style.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+  <section class="hero">
+    <img src="/entrada/imagenes/logo.png" class="logo-portada" alt="Logo institucional">
+    <h1>Buscar Entrada</h1>
+    <h2>Bodas de Roble - 80 años</h2>
+    <p class="subtitulo">Ingrese la cédula o el código único para consultar el estado de la entrada.</p>
+  </section>
+
+  <section class="seccion">
+    <h3>Consulta de entrada</h3>
+    <input type="text" id="busqueda" placeholder="Ingrese cédula o código">
+    <button onclick="buscarEntrada()">Buscar entrada</button>
+  </section>
+
+  <div id="resultado"></div>
+
+  <div id="ticket" class="ticket-oficial">
+    <div class="ticket-header">
+      <img id="logoTicket" src="/entrada/imagenes/logo.png" class="ticket-logo" crossorigin="anonymous" alt="Logo institucional">
+      <h1>BODAS DE ROBLE</h1>
+      <h2>80 AÑOS</h2>
+      <p>Unidad Educativa Particular<br>Santísimos Corazones</p>
+    </div>
+
+    <div class="ticket-body">
+      <p class="ticket-sub">Entrada Oficial Conmemorativa</p>
+
+      <div class="ticket-meta">
+        📅 <strong>Fecha:</strong> Sábado 4 de Julio de 2026<br>
+        📍 <strong>Lugar:</strong> Pasaje - El Oro
+      </div>
+
+     <div class="ticket-datos">
+  <div><strong>Nombre:</strong><br><span id="tNombre"></span></div>
+  <div><strong>Cédula:</strong><br><span id="tCedula"></span></div>
+  <div><strong>Tipo de Entrada:</strong><br><span id="tTipo"></span></div>
+  <div><strong>Cantidad:</strong><br><span id="tCantidad"></span> entrada(s)</div>
+  <div><strong>Total pagado:</strong><br>$<span id="tTotal"></span></div>
+</div>
+
+      <p><strong>Código Único</strong></p>
+      <p class="codigo" id="tCodigo"></p>
+
+      <div id="qr"></div>
+    </div>
+
+    <div class="ticket-footer">
+      Presente esta entrada digital junto con su documento de identidad. El QR será verificado al ingreso.
+    </div>
+  </div>
+
+  <button class="btn-secundario" onclick="location.href='index.html'">Regresar al menú</button>
+
+</div>
+
+<script>
+let entradaActual = null;
+
+async function buscarEntrada() {
+  const valor = document.getElementById("busqueda").value.trim();
+
+  if (!valor) {
+    alert("Ingrese cédula o código.");
+    return;
+  }
+
+  const respuesta = await fetch("buscar_entrada.php?buscar=" + encodeURIComponent(valor));
+  const datos = await respuesta.json();
+
+  const resultado = document.getElementById("resultado");
+  const ticket = document.getElementById("ticket");
+
+  ticket.style.display = "none";
+  resultado.style.display = "block";
+
+  if (datos.estado !== "ok") {
+    resultado.innerHTML = `
+      <div class="card">
+        <h2>No se encontró la entrada</h2>
+        <p>Revise que la cédula o el código estén escritos correctamente.</p>
+        <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+      </div>
+    `;
+    return;
+  }
+
+  entradaActual = datos;
+
+  if (datos.estado_pago === "pendiente") {
+    resultado.innerHTML = `
+      <div class="card">
+        
+        <p class="estado-badge pendiente">⏳ Pendiente de revisión</p>
+
+        <div class="datos-card">
+          <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
+          <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+          <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
+          <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
+<div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
+        </div>
+
+        <p>Su comprobante aún está siendo revisado por administración.</p>
+        <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+      </div>
+    `;
+    return;
+  }
+
+  if (datos.estado_pago === "rechazado") {
+    resultado.innerHTML = `
+      <div class="card">
+        <h1>Entrada Rechazada</h1>
+        <p class="estado-badge rechazado">✗ Pago no aprobado</p>
+
+        <div class="datos-card">
+          <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
+          <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+          <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
+          <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
+<div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
+        </div>
+
+        <p>Por favor comuníquese con administración para revisar el comprobante.</p>
+        <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+      </div>
+    `;
+    return;
+  }
+
+  resultado.innerHTML = `
+    <div class="card">
+      <h1>Entrada Válida</h1>
+      <p class="estado-badge validado">✓ Pago verificado correctamente</p>
+
+      <div class="datos-card">
+        <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
+        <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+        <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
+        <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
+<div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
+      </div>
+
+      <div class="acciones">
+        <button class="btn-dorado" onclick="mostrarEntrada()">Ver entrada</button>
+        <button onclick="descargarImagen()">Descargar imagen</button>
+      </div>
+    </div>
+  `;
+}
+
+function mostrarEntrada() {
+  if (!entradaActual) return;
+
+  document.getElementById("tNombre").innerText = entradaActual.nombre;
+  document.getElementById("tCedula").innerText = entradaActual.cedula;
+ document.getElementById("tTipo").innerText = entradaActual.tipo_entrada;
+document.getElementById("tCantidad").innerText = entradaActual.cantidad;
+document.getElementById("tTotal").innerText = parseFloat(entradaActual.total).toFixed(2);
+document.getElementById("tCodigo").innerText = entradaActual.codigo;
+
+  const qr = document.getElementById("qr");
+  qr.innerHTML = "";
+
+  const urlQR = window.location.origin + "/entrada/verificar.php?codigo=" + encodeURIComponent(entradaActual.codigo);
+
+  new QRCode(qr, {
+    text: urlQR,
+    width: 180,
+    height: 180,
+    correctLevel: QRCode.CorrectLevel.L
+  });
+
+  document.getElementById("ticket").style.display = "block";
+}
+
+function descargarImagen() {
+  mostrarEntrada();
+
+  const ticket = document.getElementById("ticket");
+
+  setTimeout(() => {
+    html2canvas(ticket, {
+      scale: 2,
+      useCORS: true
+    }).then(canvas => {
+      const enlace = document.createElement("a");
+      enlace.download = "entrada_" + entradaActual.codigo + ".png";
+      enlace.href = canvas.toDataURL("image/png");
+      enlace.click();
+    });
+  }, 500);
+}
+
+function descargarPDF() {
+  mostrarEntrada();
+
+  const ticket = document.getElementById("ticket");
+
+  setTimeout(() => {
+    html2canvas(ticket, {
+      scale: 2,
+      useCORS: true
+    }).then(canvas => {
+      const imgData = canvas.toDataURL("image/png");
+      const { jsPDF } = window.jspdf;
+
+      const pdf = new jsPDF("p", "mm", "a4");
+      const ancho = 180;
+      const alto = canvas.height * ancho / canvas.width;
+
+      pdf.addImage(imgData, "PNG", 15, 10, ancho, alto);
+      pdf.save("entrada_" + entradaActual.codigo + ".pdf");
+    });
+  }, 500);
+}
+</script>
+
+</body>
+</html>

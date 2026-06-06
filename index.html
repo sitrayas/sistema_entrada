@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bodas de Roble - 80 Años</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="contenedor">
+
+  <section class="hero">
+    <img src="/entrada/imagenes/logo.png" class="logo-portada" alt="Logo institucional">
+    <h1>Bodas de Roble</h1>
+    <h2>80 Años</h2>
+    <p class="subtitulo">
+      Sistema oficial para preventa, validación y consulta de entradas.
+    </p>
+  </section>
+  <section class="seccion contador-section">
+  <div class="contador-card">
+    <div class="contador-icono">🎟️</div>
+
+    <div>
+      <p>Entradas disponibles</p>
+      <h2 id="ticketsDisponibles">...</h2>
+      <small>
+        Vendidas: <span id="ticketsVendidos">...</span> / 
+        Total: <span id="ticketsTotal">400</span>
+      </small>
+    </div>
+  </div>
+</section>
+
+
+  <section class="seccion">
+    <h3>Valor oficial</h3>
+    <div class="info-card">
+      <p>🎟 <strong>Entrada:</strong> $10 por persona</p>
+      <p>👥 Puede comprar de <strong>1 a 10 tickets</strong>.</p>
+      <p>📌 Luego deberá subir el comprobante de pago.</p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h3>Datos para depósito o transferencia</h3>
+
+    <div class="grid-info">
+      <div class="info-card"><strong>Banco</strong><br>Banco Pichincha</div>
+      <div class="info-card"><strong>Tipo de cuenta</strong><br>Ahorros</div>
+      <div class="info-card"><strong>Número de cuenta</strong><br>0000000000</div>
+      <div class="info-card"><strong>Titular</strong><br>Nombre del titular</div>
+      <div class="info-card"><strong>Cédula/RUC</strong><br>0000000000</div>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h3>Proceso</h3>
+
+    <ol class="pasos">
+      <li><span class="numero">1</span><span>Presione <strong>Pre venta</strong> y registre sus datos.</span></li>
+      <li><span class="numero">2</span><span>El sistema mostrará el total a pagar.</span></li>
+      <li><span class="numero">3</span><span>Realice el depósito o transferencia.</span></li>
+      <li><span class="numero">4</span><span>Presione <strong>Subir comprobante</strong>.</span></li>
+      <li><span class="numero">5</span><span>Espere la validación del administrador.</span></li>
+    </ol>
+  </section>
+
+  <div class="acciones">
+    <button class="btn-dorado" onclick="location.href='preventa.html'">
+      Pre venta
+    </button>
+
+    <button onclick="location.href='registrar.html'">
+      Subir comprobante
+    </button>
+
+    <button onclick="location.href='buscar.html'">
+      Buscar entrada
+    </button>
+  </div>
+
+</div>
+
+
+<script>
+async function cargarTicketsDisponibles() {
+  try {
+    const respuesta = await fetch("tickets_disponibles.php");
+    const datos = await respuesta.json();
+
+    if (datos.estado === "ok") {
+      document.getElementById("ticketsDisponibles").innerText = datos.disponibles;
+      document.getElementById("ticketsVendidos").innerText = datos.vendidos;
+      document.getElementById("ticketsTotal").innerText = datos.total;
+    }
+  } catch (error) {
+    console.error("Error al cargar tickets:", error);
+  }
+}
+
+cargarTicketsDisponibles();
+</script>
+
+</body>
+</html>

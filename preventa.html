@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pre venta de entradas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="contenedor">
+
+  <section class="hero">
+    <img src="/entrada/imagenes/logo.png" class="logo-portada" alt="Logo institucional">
+    <h1>Pre venta</h1>
+    <h2>Bodas de Roble - 80 años</h2>
+    <p class="subtitulo">Registre sus datos y seleccione la cantidad de entradas.</p>
+  </section>
+
+  <section class="seccion contador-section">
+  <div class="contador-card">
+    <div class="contador-icono">🎟️</div>
+
+    <div>
+      <p>Entradas disponibles</p>
+      <h2 id="ticketsDisponibles">...</h2>
+      <small>
+        Vendidas: <span id="ticketsVendidos">...</span> / 
+        Total: <span id="ticketsTotal">400</span>
+      </small>
+    </div>
+  </div>
+</section>
+
+
+  <section class="seccion" id="formularioCompra">
+    <h3>Datos del comprador</h3>
+
+   <input type="text" id="nombre" placeholder="Nombre completo" maxlength="80">
+
+<input type="text" id="cedula" placeholder="Cédula o RUC" minlength="10" maxlength="13">
+
+<input type="tel" id="telefono" placeholder="Teléfono" minlength="10" maxlength="13">
+
+<input type="email" id="correo" placeholder="Correo electrónico">
+
+    <label>Cantidad de entradas</label>
+
+    <div class="cantidad-control">
+      <button type="button" class="btn-cantidad" onclick="cambiarCantidad(-1)">−</button>
+      <input type="text" id="cantidad" value="1" readonly>
+      <button type="button" class="btn-cantidad" onclick="cambiarCantidad(1)">+</button>
+    </div>
+
+    <label>Total a pagar</label>
+    <input type="text" id="totalMostrar" value="$10.00" readonly>
+
+    <button id="btnComprar" class="btn-dorado" onclick="guardarPreventa()">Comprar tickets</button>
+    <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+  </section>
+
+  <div id="mensajeCompra"></div>
+
+</div>
+
+<script>
+function calcularTotal() {
+  let cantidad = parseInt(document.getElementById("cantidad").value);
+
+  if (isNaN(cantidad) || cantidad < 1) cantidad = 1;
+  if (cantidad > 10) cantidad = 10;
+
+  document.getElementById("cantidad").value = cantidad;
+
+  const total = cantidad * 10;
+  document.getElementById("totalMostrar").value = "$" + total.toFixed(2);
+
+
+}
+
+function cambiarCantidad(valor) {
+  let cantidad = parseInt(document.getElementById("cantidad").value);
+
+  if (isNaN(cantidad)) cantidad = 1;
+
+  cantidad += valor;
+
+  if (cantidad < 1) cantidad = 1;
+  if (cantidad > 10) cantidad = 10;
+
+  document.getElementById("cantidad").value = cantidad;
+  calcularTotal();
+}
+
+function habilitarBoton() {
+  const btn = document.getElementById("btnComprar");
+  btn.disabled = false;
+  btn.innerText = "Comprar tickets";
+}
+
+async function guardarPreventa() {
+  const btn = document.getElementById("btnComprar");
+
+  btn.disabled = true;
+  btn.innerText = "Procesando...";
+
+  const nombre = document.getElementById("nombre").value.trim();
+  const cedula = document.getElementById("cedula").value.trim();
+  const telefono = document.getElementById("telefono").value.trim();
+  const correo = document.getElementById("correo").value.trim();
+  const cantidad = parseInt(document.getElementById("cantidad").value);
+  const total = cantidad * 10;
+
+  const regexNombre = /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+$/;
+const regexCedula = /^[0-9]{10,13}$/;
+const regexTelefono = /^[0-9]{10,13}$/;
+const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+if (!regexNombre.test(nombre)) {
+  alert("El nombre solo debe contener letras y espacios.");
+  habilitarBoton();
+  return;
+}
+
+if (!regexCedula.test(cedula)) {
+  alert("La cédula/RUC debe tener solo números, mínimo 10 y máximo 13 caracteres.");
+  habilitarBoton();
+  return;
+}
+
+if (!regexTelefono.test(telefono)) {
+  alert("El teléfono debe contener solo números, mínimo 10 y máximo 13 dígitos.");
+  habilitarBoton();
+  return;
+}
+
+if (!regexCorreo.test(correo)) {
+  alert("Ingrese un correo electrónico válido.");
+  habilitarBoton();
+  return;
+}
+
+  if (!nombre || !cedula || !telefono || !correo || !cantidad) {
+    alert("Complete todos los campos.");
+    habilitarBoton();
+    return;
+  }
+
+  if (cantidad < 1 || cantidad > 10) {
+    alert("La cantidad debe ser entre 1 y 10 entradas.");
+    habilitarBoton();
+    return;
+  }
+
+  const datos = new FormData();
+  datos.append("nombre", nombre);
+  datos.append("cedula", cedula);
+  datos.append("telefono", telefono);
+  datos.append("correo", correo);
+  datos.append("cantidad", cantidad);
+  datos.append("total", total);
+
+  try {
+    const respuesta = await fetch("guardar_preventa.php", {
+      method: "POST",
+      body: datos
+    });
+
+    const texto = await respuesta.text();
+    console.log("Respuesta PHP:", texto);
+
+    let resultado;
+
+    try {
+      resultado = JSON.parse(texto);
+    } catch (e) {
+      alert("PHP no devolvió JSON válido. Revise la consola F12.");
+      console.error(texto);
+      habilitarBoton();
+      return;
+    }
+
+    if (resultado.estado !== "ok") {
+      alert(resultado.mensaje);
+
+      const match = resultado.mensaje.match(/quedan\s+(\d+)/i);
+
+      if (match) {
+        document.getElementById("cantidad").value = match[1];
+        calcularTotal();
+      }
+
+      habilitarBoton();
+      return;
+    }
+
+    const formulario = document.getElementById("formularioCompra");
+
+    formulario.style.transition = "0.5s";
+    formulario.style.opacity = "0";
+
+    setTimeout(() => {
+      formulario.style.display = "none";
+    }, 500);
+
+    document.getElementById("mensajeCompra").innerHTML = `
+      <div class="card">
+        <h2>Gracias por su compra</h2>
+
+        <p><strong>Nombre:</strong> ${nombre}</p>
+        <p><strong>Cédula:</strong> ${cedula}</p>
+        <p><strong>Cantidad:</strong> ${cantidad} entrada(s)</p>
+        <p><strong>Total a pagar:</strong> $${total.toFixed(2)}</p>
+        <p><strong>Código de compra:</strong> ${resultado.codigo}</p>
+
+        <hr>
+
+        <p>
+          Ahora debe realizar el depósito o transferencia bancaria
+          a la cuenta indicada en la página principal.
+        </p>
+
+        <p>
+          Luego presione el botón <strong>Subir comprobante</strong>
+          e ingrese su cédula para cargar su comprobante de pago.
+        </p>
+
+        <button class="btn-dorado" onclick="location.href='registrar.html'">
+          Subir comprobante
+        </button>
+
+        <button onclick="location.href='index.html'">
+          Regresar al inicio
+        </button>
+      </div>
+    `;
+
+  } catch (error) {
+    console.error("ERROR REAL:", error);
+    alert("Error real: " + error.message);
+    habilitarBoton();
+  }
+}
+
+calcularTotal();
+</script>
+
+
+
+<script>
+
+async function cargarTicketsDisponibles() {
+  try {
+    const respuesta = await fetch("tickets_disponibles.php");
+    const datos = await respuesta.json();
+
+    if (datos.estado === "ok") {
+
+      document.getElementById("ticketsDisponibles").innerText = datos.disponibles;
+      document.getElementById("ticketsVendidos").innerText = datos.vendidos;
+      document.getElementById("ticketsTotal").innerText = datos.total;
+
+      // Si ya no quedan entradas
+      if (parseInt(datos.disponibles) <= 0) {
+
+        document.getElementById("btnComprar").disabled = true;
+        document.getElementById("btnComprar").innerText = "🎟️ Entradas agotadas";
+
+        document.getElementById("mensajeCompra").innerHTML = `
+          <div class="card">
+            <h2 style="color:red;">ENTRADAS AGOTADAS</h2>
+            <p>Ya no existen tickets disponibles para este evento.</p>
+          </div>
+        `;
+      }
+    }
+
+  } catch (error) {
+    console.error("Error al cargar tickets:", error);
+  }
+}
+
+cargarTicketsDisponibles();
+
+</script>
+
+</body>
+</html>
