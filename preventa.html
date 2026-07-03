@@ -18,28 +18,22 @@
     <p class="subtitulo">Registre sus datos y seleccione la cantidad de entradas.</p>
   </section>
 
-  <section class="seccion contador-section">
-  <div class="contador-card">
-    <div class="contador-icono">🎟️</div>
-
-    <div>
-      <p>Entradas disponibles</p>
-      <h2 id="ticketsDisponibles">...</h2>
-      <small>
-        Vendidas: <span id="ticketsVendidos">...</span> / 
-        Total: <span id="ticketsTotal">400</span>
-      </small>
-    </div>
-  </div>
-</section>
+  
 
 
   <section class="seccion" id="formularioCompra">
     <h3>Datos del comprador</h3>
 
-   <input type="text" id="nombre" placeholder="Nombre completo" maxlength="80">
+   <input type="text" id="nombre" placeholder="Nombres y Apellidos completos" maxlength="80">
 
-<input type="text" id="cedula" placeholder="Cédula o RUC" minlength="10" maxlength="13">
+<label>Tipo de documento</label>
+<select id="tipoDocumento">
+  <option value="cedula">Cédula ecuatoriana</option>
+  <option value="pasaporte">Pasaporte / extranjero</option>
+</select>
+
+<input type="text" id="cedula" placeholder="Ingrese su cédula o pasaporte" maxlength="20">
+
 
 <input type="tel" id="telefono" placeholder="Teléfono" minlength="10" maxlength="13">
 
@@ -99,6 +93,51 @@ function habilitarBoton() {
   btn.innerText = "Comprar tickets";
 }
 
+
+function mostrarModalMensaje(titulo, mensaje) {
+  document.getElementById("modalTitulo").innerText = titulo;
+  document.getElementById("modalTexto").innerText = mensaje;
+
+  const modal = document.getElementById("modalMensaje");
+  modal.style.display = "flex";
+}
+
+function cerrarModalMensaje() {
+  document.getElementById("modalMensaje").style.display = "none";
+}
+
+
+
+function validarCedulaEcuatoriana(cedula) {
+  if (!/^\d{10}$/.test(cedula)) return false;
+
+  const provincia = parseInt(cedula.substring(0, 2), 10);
+  if (provincia < 1 || provincia > 24) return false;
+
+  const tercerDigito = parseInt(cedula[2], 10);
+  if (tercerDigito >= 6) return false;
+
+  const coeficientes = [2,1,2,1,2,1,2,1,2];
+  let suma = 0;
+
+  for (let i = 0; i < 9; i++) {
+    let valor = parseInt(cedula[i], 10) * coeficientes[i];
+    if (valor >= 10) valor -= 9;
+    suma += valor;
+  }
+
+  const digitoVerificador = suma % 10 === 0 ? 0 : 10 - (suma % 10);
+
+  return digitoVerificador === parseInt(cedula[9], 10);
+}
+
+function validarPasaporte(pasaporte) {
+  return /^[A-Za-z0-9]{5,20}$/.test(pasaporte);
+}
+
+
+
+
 async function guardarPreventa() {
   const btn = document.getElementById("btnComprar");
 
@@ -113,45 +152,62 @@ async function guardarPreventa() {
   const total = cantidad * 10;
 
   const regexNombre = /^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+$/;
-const regexCedula = /^[0-9]{10,13}$/;
+const tipoDocumento = document.getElementById("tipoDocumento").value;
 const regexTelefono = /^[0-9]{10,13}$/;
 const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+
+
+
 if (!regexNombre.test(nombre)) {
-  alert("El nombre solo debe contener letras y espacios.");
+  mostrarModalMensaje(
+    "Datos ingresados incorrectamente",
+    "El nombre debe contener únicamente letras y espacios."
+  );
   habilitarBoton();
   return;
 }
 
-if (!regexCedula.test(cedula)) {
-  alert("La cédula/RUC debe tener solo números, mínimo 10 y máximo 13 caracteres.");
-  habilitarBoton();
-  return;
+if (tipoDocumento === "cedula") {
+  if (!validarCedulaEcuatoriana(cedula)) {
+    mostrarModalMensaje(
+      "Documento no válido",
+      "Ingrese una cédula ecuatoriana válida."
+    );
+    habilitarBoton();
+    return;
+  }
+}
+
+if (tipoDocumento === "pasaporte") {
+  if (!validarPasaporte(cedula)) {
+    mostrarModalMensaje(
+      "Documento no válido",
+      "Ingrese un pasaporte válido. Puede contener letras y números, entre 5 y 20 caracteres."
+    );
+    habilitarBoton();
+    return;
+  }
 }
 
 if (!regexTelefono.test(telefono)) {
-  alert("El teléfono debe contener solo números, mínimo 10 y máximo 13 dígitos.");
+  mostrarModalMensaje(
+    "Teléfono no válido",
+    "Ingrese un número telefónico válido. Debe contener únicamente números, entre 10 y 13 dígitos."
+  );
   habilitarBoton();
   return;
 }
 
 if (!regexCorreo.test(correo)) {
-  alert("Ingrese un correo electrónico válido.");
+  mostrarModalMensaje(
+    "Correo electrónico no válido",
+    "Ingrese un correo electrónico válido antes de continuar."
+  );
   habilitarBoton();
   return;
 }
 
-  if (!nombre || !cedula || !telefono || !correo || !cantidad) {
-    alert("Complete todos los campos.");
-    habilitarBoton();
-    return;
-  }
-
-  if (cantidad < 1 || cantidad > 10) {
-    alert("La cantidad debe ser entre 1 y 10 entradas.");
-    habilitarBoton();
-    return;
-  }
 
   const datos = new FormData();
   datos.append("nombre", nombre);
@@ -182,7 +238,7 @@ if (!regexCorreo.test(correo)) {
     }
 
     if (resultado.estado !== "ok") {
-      alert(resultado.mensaje);
+     mostrarModalMensaje("No se pudo completar el registro", resultado.mensaje);
 
       const match = resultado.mensaje.match(/quedan\s+(\d+)/i);
 
@@ -209,7 +265,7 @@ if (!regexCorreo.test(correo)) {
         <h2>Gracias por su compra</h2>
 
         <p><strong>Nombre:</strong> ${nombre}</p>
-        <p><strong>Cédula:</strong> ${cedula}</p>
+        <p><strong>Documento:</strong> ${cedula}</p>
         <p><strong>Cantidad:</strong> ${cantidad} entrada(s)</p>
         <p><strong>Total a pagar:</strong> $${total.toFixed(2)}</p>
         <p><strong>Código de compra:</strong> ${resultado.codigo}</p>
@@ -257,10 +313,6 @@ async function cargarTicketsDisponibles() {
 
     if (datos.estado === "ok") {
 
-      document.getElementById("ticketsDisponibles").innerText = datos.disponibles;
-      document.getElementById("ticketsVendidos").innerText = datos.vendidos;
-      document.getElementById("ticketsTotal").innerText = datos.total;
-
       // Si ya no quedan entradas
       if (parseInt(datos.disponibles) <= 0) {
 
@@ -284,6 +336,20 @@ async function cargarTicketsDisponibles() {
 cargarTicketsDisponibles();
 
 </script>
+
+
+
+<div id="modalMensaje" class="modal-mensaje" style="display:none;">
+  <div class="modal-mensaje-contenido">
+    <h2 id="modalTitulo">Mensaje</h2>
+    <p id="modalTexto"></p>
+    <button onclick="cerrarModalMensaje()">Entendido</button>
+  </div>
+</div>
+
+
+
+
 
 </body>
 </html>

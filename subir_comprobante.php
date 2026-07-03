@@ -32,10 +32,20 @@ $extension = strtolower(pathinfo($nombreOriginal, PATHINFO_EXTENSION));
 
 $permitidas = ["jpg", "jpeg", "png", "webp"];
 
-if (!in_array($extension, $permitidas)) {
+$finfo = finfo_open(FILEINFO_MIME_TYPE);
+$mime = finfo_file($finfo, $_FILES["comprobante"]["tmp_name"]);
+finfo_close($finfo);
+
+$mimesPermitidos = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+];
+
+if (!in_array($extension, $permitidas) || !in_array($mime, $mimesPermitidos)) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "Solo se permiten imágenes JPG, PNG o WEBP"
+        "mensaje" => "Solo se permiten imágenes JPG, PNG o WEBP válidas"
     ]);
     exit;
 }

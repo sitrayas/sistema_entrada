@@ -19,40 +19,44 @@
       Sistema oficial para preventa, validación y consulta de entradas.
     </p>
   </section>
-  <section class="seccion contador-section">
-  <div class="contador-card">
-    <div class="contador-icono">🎟️</div>
 
-    <div>
-      <p>Entradas disponibles</p>
-      <h2 id="ticketsDisponibles">...</h2>
-      <small>
-        Vendidas: <span id="ticketsVendidos">...</span> / 
-        Total: <span id="ticketsTotal">400</span>
-      </small>
-    </div>
+<section class="seccion preventa-centrada">
+  <h3>PREVENTA</h3>
+
+  <strong class="fecha-preventa-texto">
+    Jueves 18 al viernes 03 de julio de 2026
+  </strong>
+
+
+</section>
+
+<section class="seccion">
+  <h3>Valor de las entradas</h3>
+
+  <div class="info-card">
+    
+      <p>🎟️ <strong>Preventa:</strong> $10 por persona</p>
+  <p>🎫 <strong>Día del evento:</strong> $15 por persona</p>
+    <p>👥 Se puede comprar de <strong>1 a 10 tickets por PERSONA</strong>.</p>
+    <p>📌 Luego deberá subir el comprobante de pago.</p>
   </div>
 </section>
 
 
-  <section class="seccion">
-    <h3>Valor oficial</h3>
-    <div class="info-card">
-      <p>🎟 <strong>Entrada:</strong> $10 por persona</p>
-      <p>👥 Puede comprar de <strong>1 a 10 tickets</strong>.</p>
-      <p>📌 Luego deberá subir el comprobante de pago.</p>
-    </div>
-  </section>
+
+
+
+
 
   <section class="seccion">
     <h3>Datos para depósito o transferencia</h3>
 
     <div class="grid-info">
       <div class="info-card"><strong>Banco</strong><br>Banco Pichincha</div>
-      <div class="info-card"><strong>Tipo de cuenta</strong><br>Ahorros</div>
-      <div class="info-card"><strong>Número de cuenta</strong><br>0000000000</div>
-      <div class="info-card"><strong>Titular</strong><br>Nombre del titular</div>
-      <div class="info-card"><strong>Cédula/RUC</strong><br>0000000000</div>
+      <div class="info-card"><strong>Tipo de cuenta</strong><br>Ahorros transaccional</div>
+      <div class="info-card"><strong>Número de cuenta</strong><br>2216023529</div>
+      <div class="info-card"><strong>Titular</strong><br>Grace Alejandra Avila Delgado </div>
+      <div class="info-card"><strong>Cédula/RUC</strong><br>0706956463</div>
     </div>
   </section>
 
@@ -68,6 +72,23 @@
     </ol>
   </section>
 
+
+<section class="seccion">
+  <div class="info-card" style="border-left:5px solid #c40000;">
+    <h3>Términos de compra</h3>
+
+    <p>
+      La adquisición de entradas para el evento Bodas de Roble - 80 años es definitiva. Una vez realizado el registro y confirmado el pago, no se realizarán devoluciones, cambios ni reembolsos.
+    </p>
+
+    <p>
+      Al continuar con el proceso de compra, el usuario acepta estas condiciones.
+    </p>
+  </div>
+</section>
+
+
+  
   <div class="acciones">
     <button class="btn-dorado" onclick="location.href='preventa.html'">
       Pre venta
@@ -82,26 +103,38 @@
     </button>
   </div>
 
+
+
+</div>
+<div id="modalAgotadas" class="modal-agotadas">
+  <div class="modal-contenido">
+    <h2>🎟️ Entradas agotadas</h2>
+    <p>Ya no existen entradas disponibles para este evento.</p>
+    <button onclick="cerrarModalAgotadas()">Entendido</button>
+  </div>
 </div>
 
-
 <script>
-async function cargarTicketsDisponibles() {
+async function verificarEntradasDisponibles() {
   try {
     const respuesta = await fetch("tickets_disponibles.php");
     const datos = await respuesta.json();
 
-    if (datos.estado === "ok") {
-      document.getElementById("ticketsDisponibles").innerText = datos.disponibles;
-      document.getElementById("ticketsVendidos").innerText = datos.vendidos;
-      document.getElementById("ticketsTotal").innerText = datos.total;
-    }
+   if (datos.estado === "ok" && parseInt(datos.disponibles) <= 0) {
+  const modal = document.getElementById("modalAgotadas");
+  modal.style.setProperty("display", "flex", "important");
+}
+
   } catch (error) {
-    console.error("Error al cargar tickets:", error);
+    console.error("Error al verificar entradas:", error);
   }
 }
 
-cargarTicketsDisponibles();
+function cerrarModalAgotadas() {
+  document.getElementById("modalAgotadas").style.display = "none";
+}
+
+verificarEntradasDisponibles();
 </script>
 
 </body>

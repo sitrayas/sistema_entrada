@@ -15,78 +15,110 @@
     <img src="/entrada/imagenes/logo.png" class="logo-portada" alt="Logo institucional">
     <h1>Subir comprobante</h1>
     <h2>Bodas de Roble - 80 años</h2>
-    <p class="subtitulo">Ingrese su cédula para cargar los datos de su compra.</p>
+    <p class="subtitulo">Ingrese su documento para cargar los datos de su compra.</p>
   </section>
 
   <section class="seccion">
     <h3>Buscar compra</h3>
 
-    <input type="text" id="cedulaBuscar" placeholder="Ingrese su cédula">
+    <input type="text" id="cedulaBuscar" placeholder="Ingrese su cédula o pasaporte">
     <button onclick="buscarCompra()">Buscar compra</button>
-
- <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
-
+    <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
   </section>
 
   <div id="datosCompra"></div>
 
 </div>
 
+<div id="modalMensaje" class="modal-mensaje" style="display:none;">
+  <div class="modal-mensaje-contenido">
+    <h2 id="modalTitulo">Mensaje</h2>
+    <p id="modalTexto"></p>
+    <button onclick="cerrarModalMensaje()">Entendido</button>
+  </div>
+</div>
+
 <script>
 let compraActual = null;
+
+function mostrarModalMensaje(titulo, mensaje) {
+  document.getElementById("modalTitulo").innerText = titulo;
+  document.getElementById("modalTexto").innerText = mensaje;
+  document.getElementById("modalMensaje").style.display = "flex";
+}
+
+function cerrarModalMensaje() {
+  document.getElementById("modalMensaje").style.display = "none";
+}
 
 async function buscarCompra() {
   const cedula = document.getElementById("cedulaBuscar").value.trim();
 
   if (!cedula) {
-    alert("Ingrese su cédula.");
+    mostrarModalMensaje(
+      "Documento requerido",
+      "Ingrese su número de cédula o pasaporte para buscar la compra registrada."
+    );
     return;
   }
 
-  const respuesta = await fetch("obtener_compra.php?cedula=" + encodeURIComponent(cedula));
-  const datos = await respuesta.json();
+  try {
+    const respuesta = await fetch("obtener_compra.php?cedula=" + encodeURIComponent(cedula));
+    const datos = await respuesta.json();
 
-  if (datos.estado !== "ok") {
+    if (datos.estado !== "ok") {
+      document.getElementById("datosCompra").innerHTML = `
+        <div class="card">
+          <h2>No se encontró una compra activa</h2>
+          <p>${datos.mensaje}</p>
+          <button onclick="location.href='preventa.html'">Realizar preventa</button>
+        </div>
+      `;
+      return;
+    }
+
+    compraActual = datos;
+
     document.getElementById("datosCompra").innerHTML = `
       <div class="card">
-        <h2>No se encontró compra</h2>
-        <p>${datos.mensaje}</p>
+        <h2>Compra encontrada</h2>
+
+        <p><strong>Nombre:</strong> ${datos.nombre}</p>
+        <p><strong>Documento:</strong> ${datos.cedula}</p>
+        <p><strong>Cantidad:</strong> ${datos.cantidad} entrada(s)</p>
+        <p><strong>Total:</strong> $${parseFloat(datos.total).toFixed(2)}</p>
+        <p><strong>Código:</strong> ${datos.codigo}</p>
+
+        <hr>
+
+        <input type="text" id="numeroTransaccion" placeholder="Número de transacción o comprobante">
+        <input type="file" id="comprobante" accept="image/*">
+
+        <button class="btn-dorado" onclick="subirComprobante()">
+          Enviar comprobante
+        </button>
+
+        <button onclick="location.href='index.html'">
+          Regresar
+        </button>
       </div>
     `;
-    return;
+
+  } catch (error) {
+    mostrarModalMensaje(
+      "Error de conexión",
+      "No se pudo consultar la compra. Intente nuevamente en unos minutos."
+    );
+    console.error(error);
   }
-
-  compraActual = datos;
-
-  document.getElementById("datosCompra").innerHTML = `
-    <div class="card">
-      <h2>Compra encontrada</h2>
-
-      <p><strong>Nombre:</strong> ${datos.nombre}</p>
-      <p><strong>Cédula:</strong> ${datos.cedula}</p>
-      <p><strong>Cantidad:</strong> ${datos.cantidad} entradas</p>
-      <p><strong>Total:</strong> $${parseFloat(datos.total).toFixed(2)}</p>
-      <p><strong>Código:</strong> ${datos.codigo}</p>
-
-      <hr>
-
-      <input type="text" id="numeroTransaccion" placeholder="Número de transacción o comprobante">
-      <input type="file" id="comprobante" accept="image/*">
-
-      <button class="btn-dorado" onclick="subirComprobante()">
-        Enviar comprobante
-      </button>
-
-      <button onclick="location.href='index.html'">
-        Regresar
-      </button>
-    </div>
-  `;
 }
 
 async function subirComprobante() {
   if (!compraActual) {
-    alert("Primero busque su compra.");
+    mostrarModalMensaje(
+      "Compra no seleccionada",
+      "Primero debe buscar una compra registrada antes de subir el comprobante."
+    );
     return;
   }
 
@@ -94,7 +126,10 @@ async function subirComprobante() {
   const comprobante = document.getElementById("comprobante").files[0];
 
   if (!numeroTransaccion || !comprobante) {
-    alert("Ingrese el número de transacción y suba el comprobante.");
+    mostrarModalMensaje(
+      "Información incompleta",
+      "Ingrese el número de transacción y adjunte una imagen del comprobante de pago."
+    );
     return;
   }
 
@@ -103,49 +138,64 @@ async function subirComprobante() {
   datos.append("numero_transaccion", numeroTransaccion);
   datos.append("comprobante", comprobante);
 
-  const respuesta = await fetch("subir_comprobante.php", {
-    method: "POST",
-    body: datos
-  });
+  try {
+    const respuesta = await fetch("subir_comprobante.php", {
+      method: "POST",
+      body: datos
+    });
 
-  const texto = await respuesta.text();
-  console.log(texto);
+    const texto = await respuesta.text();
+    let resultado;
 
-  const resultado = JSON.parse(texto);
+    try {
+      resultado = JSON.parse(texto);
+    } catch (e) {
+      mostrarModalMensaje(
+        "Error inesperado",
+        "No se pudo procesar la respuesta del sistema. Intente nuevamente."
+      );
+      console.error(texto);
+      return;
+    }
 
-  if (resultado.estado !== "ok") {
-    alert(resultado.mensaje);
-    return;
+    if (resultado.estado !== "ok") {
+      mostrarModalMensaje(
+        "No se pudo enviar el comprobante",
+        resultado.mensaje
+      );
+      return;
+    }
+
+    document.getElementById("datosCompra").innerHTML = `
+      <div class="card">
+        <h2>✅ Comprobante recibido</h2>
+
+        <p>
+          Su comprobante ha sido recibido correctamente y será revisado por el equipo administrativo.
+        </p>
+
+        <p>
+          Una vez validado el pago, podrá consultar y descargar su entrada digital desde la opción
+          <strong>Buscar entrada</strong>.
+        </p>
+
+        <button class="btn-dorado" onclick="location.href='buscar.html'">
+          Buscar entrada
+        </button>
+
+        <button onclick="location.href='index.html'">
+          Volver al inicio
+        </button>
+      </div>
+    `;
+
+  } catch (error) {
+    mostrarModalMensaje(
+      "Error de conexión",
+      "No se pudo enviar el comprobante. Verifique su conexión e intente nuevamente."
+    );
+    console.error(error);
   }
-
-  document.getElementById("datosCompra").innerHTML = `
-    <div class="card">
-      <h2>Comprobante enviado correctamente</h2>
-
-      <p>
-        Su compra ha sido registrada correctamente.
-        Ahora debe esperar la validación del pago por parte de administración.
-      </p>
-
-      <p>
-        Puede consultar el estado de su entrada desde el botón
-        <strong>Buscar entrada</strong>.
-      </p>
-
-      <button class="btn-dorado" onclick="location.href='buscar.html'">
-        Buscar entrada
-      </button>
-
-      <button onclick="location.href='index.html'">
-        Volver al inicio
-      </button>
-
-
-      
-
-
-    </div>
-  `;
 }
 </script>
 

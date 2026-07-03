@@ -20,15 +20,15 @@ if ($nombre == "" || $cedula == "" || $telefono == "" || $correo == "") {
 if (!preg_match("/^[A-Za-zÁÉÍÓÚÜáéíóúüÑñ ]+$/u", $nombre)) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "El nombre solo debe contener letras y espacios"
+        "mensaje" => "Datos ingresados incorrectamente. El nombre debe contener únicamente letras y espacios."
     ]);
     exit;
 }
 
-if (!preg_match("/^[0-9]{10,13}$/", $cedula)) {
+if (!preg_match("/^[A-Za-z0-9]{5,20}$/", $cedula)) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "La cédula/RUC debe tener solo números, mínimo 10 y máximo 13 caracteres"
+        "mensaje" => "Documento ingresado incorrectamente. Ingrese una cédula ecuatoriana válida o un pasaporte válido."
     ]);
     exit;
 }
@@ -36,7 +36,7 @@ if (!preg_match("/^[0-9]{10,13}$/", $cedula)) {
 if (!preg_match("/^[0-9]{10,13}$/", $telefono)) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "El teléfono debe contener solo números, mínimo 10 y máximo 13 dígitos"
+        "mensaje" => "Número telefónico ingresado incorrectamente. Debe contener únicamente números, entre 10 y 13 dígitos."
     ]);
     exit;
 }
@@ -44,7 +44,7 @@ if (!preg_match("/^[0-9]{10,13}$/", $telefono)) {
 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "Ingrese un correo electrónico válido"
+        "mensaje" => "Correo electrónico ingresado incorrectamente. Verifique el formato antes de continuar."
     ]);
     exit;
 }
@@ -52,7 +52,7 @@ if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
 if ($cantidad < 1 || $cantidad > 10) {
     echo json_encode([
         "estado" => "error",
-        "mensaje" => "La cantidad debe ser entre 1 y 10 entradas"
+        "mensaje" => "Cantidad no permitida. Puede seleccionar entre 1 y 10 entradas por compra."
     ]);
     exit;
 }

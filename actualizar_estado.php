@@ -1,4 +1,15 @@
 <?php
+
+session_start();
+
+if (
+    !isset($_SESSION["admin"]) ||
+    $_SESSION["admin"] !== true ||
+    ($_SESSION["rol"] ?? "") !== "admin"
+) {
+    die("Acceso no autorizado.");
+}
+
 require_once "conexion.php";
 
 $codigo = trim($_GET["codigo"] ?? "");

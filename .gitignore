@@ -3,3 +3,9 @@
 
 # Configuración local
 .env
+
+# Credenciales
+config.php
+
+# Archivos subidos
+comprobantes/

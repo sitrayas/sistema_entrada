@@ -7,7 +7,7 @@ if ($codigo == "") {
     die("Código no recibido.");
 }
 
-$sql = "SELECT nombre, cedula, estado_pago
+$sql = "SELECT nombre, cedula, cantidad, estado_pago
         FROM entradas
         WHERE codigo = ?
         LIMIT 1";
@@ -123,9 +123,17 @@ h1{
     </div>
 
     <div class="dato">
-        <strong>Cédula:</strong><br>
-        <?php echo htmlspecialchars($entrada["cedula"]); ?>
-    </div>
+    <strong>Documento:</strong><br>
+    <?php echo htmlspecialchars($entrada["cedula"]); ?>
+</div>
+
+
+
+<div class="dato">
+    <strong>Cantidad de tickets adquiridos:</strong><br>
+    <?php echo intval($entrada["cantidad"]); ?> ticket(s)
+</div>
+
 
     <div class="codigo">
         Código: <?php echo htmlspecialchars($codigo); ?>
@@ -145,7 +153,7 @@ h1{
        Registrar otra entrada
     </a>
 
-    <a href="index.html"
+    <a href="admin.php"
    style="
    background:#c40000;
    color:white;

@@ -8,6 +8,241 @@ if (!isset($_SESSION["admin"]) || $_SESSION["admin"] !== true) {
 
 require_once "conexion.php";
 
+$rol = $_SESSION["rol"] ?? "admin";
+
+
+if ($rol === "vendedor") {
+    ?>
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Venta Física</title>
+    <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+
+    <div class="contenedor">
+        <section class="hero">
+            <img src="imagenes/logo.png" class="logo-portada" alt="Logo institucional">
+            <h1>Panel de Venta Física</h1>
+            <h2>Bodas de Roble - 80 años</h2>
+            <p class="subtitulo">Acceso autorizado para registro de ventas en efectivo.</p>
+        </section>
+
+        <div class="acciones">
+            <button class="btn-dorado" onclick="location.href='venta_fisica.php'">
+                💵 Registrar venta física
+            </button>
+
+            <button onclick="location.href='logout.php'">
+                Cerrar sesión
+            </button>
+        </div>
+    </div>
+
+    </body>
+    </html>
+    <?php
+    exit;
+}
+
+
+
+
+
+
+if ($rol === "control") {
+
+    $sqlControl = "SELECT codigo, nombre, cedula, cantidad
+                   FROM entradas
+                   WHERE estado_pago = 'validado'
+                   ORDER BY fecha_registro DESC";
+
+    $resultadoControl = $conexion->query($sqlControl);
+    ?>
+
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control de Ingreso</title>
+
+    <style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f1f1f1;
+        padding:20px;
+    }
+
+    h1{
+        text-align:center;
+        color:#1b3c73;
+    }
+
+    .barra-superior{
+        display:flex;
+        justify-content:flex-end;
+        gap:10px;
+        margin-bottom:20px;
+    }
+
+    .btn{
+        padding:12px 22px;
+        color:white;
+        text-decoration:none;
+        border-radius:8px;
+        font-weight:bold;
+        display:inline-block;
+        text-align:center;
+    }
+
+    .btn-qr{
+        background:green;
+        font-size:18px;
+        margin-bottom:20px;
+    }
+
+    .btn-cerrar{
+        background:#c40000;
+    }
+
+    table{
+        width:100%;
+        border-collapse:collapse;
+        background:white;
+    }
+
+    th, td{
+        border:1px solid #ccc;
+        padding:10px;
+        text-align:center;
+        font-size:14px;
+    }
+
+    th{
+        background:#1b3c73;
+        color:white;
+    }
+
+
+
+
+    .btn-fisica{
+    background:#12386b;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+
+.btn-digital{
+    background:#7c3aed;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+.btn-fisica{
+    background:#12386b;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+
+.btn-digital{
+    background:#7c3aed;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+
+    @media(max-width:768px){
+        .barra-superior{
+            flex-direction:column;
+        }
+
+        .btn{
+            width:100%;
+        }
+
+        table{
+            display:block;
+            overflow-x:auto;
+            white-space:nowrap;
+        }
+        .btn-fisica,
+.btn-digital{
+    width:100%;
+    text-align:center;
+    padding:16px;
+    font-size:17px;
+    margin:15px 0;
+}
+
+
+.btn-fisica,
+.btn-digital{
+    width:100%;
+    text-align:center;
+    padding:16px;
+    font-size:17px;
+    margin:15px 0;
+}
+    }
+    </style>
+    </head>
+
+    <body>
+
+    <div class="barra-superior">
+        <a href="logout.php" class="btn btn-cerrar">Cerrar sesión</a>
+    </div>
+
+    <h1>Panel de Control de Ingreso</h1>
+
+   
+
+<br><br>
+
+
+
+
+
+
+
+
+    <table>
+        <tr>
+            <th>Código</th>
+            <th>Documento</th>
+            <th>Nombres</th>
+            <th>Cantidad de tickets</th>
+        </tr>
+
+        <?php while($fila = $resultadoControl->fetch_assoc()): ?>
+        <tr>
+            <td><?php echo htmlspecialchars($fila["codigo"]); ?></td>
+            <td><?php echo htmlspecialchars($fila["cedula"]); ?></td>
+            <td><?php echo htmlspecialchars($fila["nombre"]); ?></td>
+            <td><?php echo intval($fila["cantidad"]); ?></td>
+        </tr>
+        <?php endwhile; ?>
+    </table>
+
+    </body>
+    </html>
+
+    <?php
+    exit;
+}
+
+
 $totalTickets = 400;
 
 // Disponibles
@@ -70,6 +305,7 @@ $resultado = $conexion->query($sql);
 <title>Panel Administrador</title>
 
 <style>
+
 body{
     font-family: Arial, sans-serif;
     background:#f1f1f1;
@@ -116,11 +352,19 @@ img{
 .barra-superior{
     display:flex;
     justify-content:flex-end;
+    gap:10px;
     margin-bottom:20px;
 }
 
 .btn-cerrar{
     background:#c40000;
+    padding:12px 22px;
+    font-size:15px;
+    font-weight:bold;
+}
+
+.btn-excel{
+    background:#15803d;
     padding:12px 22px;
     font-size:15px;
     font-weight:bold;
@@ -134,12 +378,46 @@ img{
     border-radius:10px;
 }
 
+.btn-fisica{
+    background:#12386b;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+
+.btn-digital{
+    background:#7c3aed;
+    padding:14px 35px;
+    font-size:18px;
+    font-weight:bold;
+    border-radius:10px;
+}
+
 .aprobar{
     background:green;
 }
 
 .rechazar{
     background:#c40000;
+}
+
+.editar{
+    background:#2563eb;
+}
+
+.imprimir{
+    background:#0f766e;
+}
+
+.imprimir-deshabilitado{
+    background:#9ca3af;
+    cursor:not-allowed;
+    opacity:.8;
+}
+
+.eliminar{
+    background:#7f1d1d;
 }
 
 .estado-pendiente{
@@ -221,14 +499,6 @@ img{
     text-align:center;
 }
 
-.editar{
-    background:#2563eb;
-}
-
-.eliminar{
-    background:#7f1d1d;
-}
-
 @media (max-width: 768px){
 
     body{
@@ -237,9 +507,11 @@ img{
 
     .barra-superior{
         justify-content:center;
+        flex-direction:column;
     }
 
-    .btn-cerrar{
+    .btn-cerrar,
+    .btn-excel{
         width:100%;
         text-align:center;
         padding:14px;
@@ -272,6 +544,15 @@ img{
         margin:15px 0;
     }
 
+    .btn-fisica,
+.btn-digital{
+    width:100%;
+    text-align:center;
+    padding:16px;
+    font-size:17px;
+    margin:15px 0;
+}
+
     table{
         display:block;
         overflow-x:auto;
@@ -297,6 +578,8 @@ img{
         font-size:11px;
         padding:7px;
     }
+
+
 }
 </style>
 </head>
@@ -304,6 +587,10 @@ img{
 <body>
 
 <div class="barra-superior">
+    <a href="exportar_excel.php" class="btn btn-excel">
+        📥 Descargar Excel
+    </a>
+
     <a href="logout.php" class="btn btn-cerrar">
         Cerrar sesión
     </a>
@@ -337,6 +624,14 @@ img{
 
 <a href="escanear_qr.php" class="btn btn-qr">
     📷 Escanear QR
+</a>
+
+<a href="venta_fisica_admin.php" class="btn btn-fisica">
+    💵 Venta física administrador
+</a>
+
+<a href="preventa_admin.php" class="btn btn-digital">
+    🧾 Preventa digital manualx
 </a>
 
 <br><br>
@@ -439,20 +734,32 @@ img{
                ❌ Rechazar
             </a>
 
-            <a class="btn-accion editar"
-               href="editar_compra.php?codigo=<?php echo urlencode($fila["codigo"]); ?>"
-               onclick="return confirm(
-'¿Modificar esta compra?\n\n' +
-'Nombre: <?php echo addslashes($fila["nombre"]); ?>\n' +
-'Cédula: <?php echo addslashes($fila["cedula"]); ?>\n' +
-'Cantidad: <?php echo intval($fila["cantidad"]); ?> ticket(s)\n' +
-'Total: $<?php echo number_format($fila["total"],2); ?>\n\n' +
-'Se abrirá el formulario de edición.'
-);">
-               ✏️ Editar
-            </a>
+            
 
-            <a class="btn-accion eliminar"
+           
+            <?php if ($fila["estado_pago"] === "validado"): ?>
+
+  <a class="btn-accion imprimir"
+   href="ver_ticket.php?codigo=<?php echo urlencode($fila["codigo"]); ?>"
+   target="_blank">
+   🎟️ Ver / Descargar Ticket
+</a>
+
+<a class="btn-accion editar"
+   href="editar_compra.php?codigo=<?php echo urlencode($fila["codigo"]); ?>">
+   ✏️ Editar datos
+</a>
+
+
+<?php else: ?>
+
+    <span class="btn-accion imprimir-deshabilitado">
+        🖨️ Solo validado
+    </span>
+
+<?php endif; ?>
+
+        <!--    <a class="btn-accion eliminar"
                href="eliminar_compra.php?codigo=<?php echo urlencode($fila["codigo"]); ?>"
                onclick="return confirm(
 '¿Eliminar esta compra?\n\n' +
@@ -463,7 +770,7 @@ img{
 'Esta acción no se puede deshacer.'
 );">
                🗑️ Eliminar
-            </a>
+            </a> -->
 
         </div>
     </td>

@@ -8,7 +8,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $usuario = trim($_POST["usuario"] ?? "");
     $clave = $_POST["clave"] ?? "";
 
-    $sql = "SELECT id, usuario, password_hash FROM administradores WHERE usuario = ? LIMIT 1";
+    $sql = "SELECT id, usuario, password_hash, rol FROM administradores WHERE usuario = ? LIMIT 1";
     $stmt = $conexion->prepare($sql);
     $stmt->bind_param("s", $usuario);
     $stmt->execute();
@@ -18,13 +18,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($resultado->num_rows === 1) {
         $admin = $resultado->fetch_assoc();
 
-        if (password_verify($clave, $admin["password_hash"])) {
-            $_SESSION["admin"] = true;
-            $_SESSION["admin_usuario"] = $admin["usuario"];
+      if (password_verify($clave, $admin["password_hash"])) {
+    $_SESSION["admin"] = true;
+    $_SESSION["admin_usuario"] = $admin["usuario"];
+    $_SESSION["rol"] = $admin["rol"];
 
-            header("Location: admin.php");
-            exit;
-        }
+    header("Location: admin.php");
+    exit;
+}
     }
 
     $error = "Usuario o contraseña incorrectos";

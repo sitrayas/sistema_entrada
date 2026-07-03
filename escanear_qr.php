@@ -84,8 +84,8 @@ function iniciarEscaner() {
                 }
 
                 html5QrCode.stop().then(() => {
-                    window.location.href =
-                        "verificar.php?codigo=" + encodeURIComponent(codigo);
+                   window.location.href =
+    "validar_ingreso.php?codigo=" + encodeURIComponent(codigo);
                 });
             },
             errorMessage => {

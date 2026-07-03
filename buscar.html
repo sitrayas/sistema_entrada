@@ -19,12 +19,12 @@
     <img src="/entrada/imagenes/logo.png" class="logo-portada" alt="Logo institucional">
     <h1>Buscar Entrada</h1>
     <h2>Bodas de Roble - 80 años</h2>
-    <p class="subtitulo">Ingrese la cédula o el código único para consultar el estado de la entrada.</p>
+    <p class="subtitulo">Ingrese su documento o el código único para consultar el estado de la entrada.</p>
   </section>
 
   <section class="seccion">
     <h3>Consulta de entrada</h3>
-    <input type="text" id="busqueda" placeholder="Ingrese cédula o código">
+    <input type="text" id="busqueda" placeholder="Ingrese cédula, pasaporte o código">
     <button onclick="buscarEntrada()">Buscar entrada</button>
   </section>
 
@@ -41,14 +41,15 @@
     <div class="ticket-body">
       <p class="ticket-sub">Entrada Oficial Conmemorativa</p>
 
-      <div class="ticket-meta">
-        📅 <strong>Fecha:</strong> Sábado 4 de Julio de 2026<br>
-        📍 <strong>Lugar:</strong> Pasaje - El Oro
-      </div>
+     <div class="ticket-meta">
+  📅 <strong>Fecha:</strong> Sábado 4 de Julio de 2026<br>
+  📍 <strong>Lugar:</strong>Bolívar y Ochoa León.(Patios de la institución)<br>
+   
+</div>
 
      <div class="ticket-datos">
   <div><strong>Nombre:</strong><br><span id="tNombre"></span></div>
-  <div><strong>Cédula:</strong><br><span id="tCedula"></span></div>
+  <div><strong>Documento:</strong><br><span id="tCedula"></span></div>
   <div><strong>Tipo de Entrada:</strong><br><span id="tTipo"></span></div>
   <div><strong>Cantidad:</strong><br><span id="tCantidad"></span> entrada(s)</div>
   <div><strong>Total pagado:</strong><br>$<span id="tTotal"></span></div>
@@ -76,7 +77,7 @@ async function buscarEntrada() {
   const valor = document.getElementById("busqueda").value.trim();
 
   if (!valor) {
-    alert("Ingrese cédula o código.");
+    alert("Ingrese su documento o código de entrada.");
     return;
   }
 
@@ -110,14 +111,14 @@ async function buscarEntrada() {
 
         <div class="datos-card">
           <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
-          <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+          <div class="dato-linea"><strong>Documento</strong>${datos.cedula}</div>
           <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
           <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
 <div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
         </div>
 
         <p>Su comprobante aún está siendo revisado por administración.</p>
-        <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+       
       </div>
     `;
     return;
@@ -131,14 +132,14 @@ async function buscarEntrada() {
 
         <div class="datos-card">
           <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
-          <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+          <div class="dato-linea"><strong>Documento</strong>${datos.cedula}</div>
           <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
           <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
 <div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
         </div>
 
         <p>Por favor comuníquese con administración para revisar el comprobante.</p>
-        <button class="btn-secundario" onclick="location.href='index.html'">Regresar</button>
+        
       </div>
     `;
     return;
@@ -151,7 +152,7 @@ async function buscarEntrada() {
 
       <div class="datos-card">
         <div class="dato-linea"><strong>Nombre</strong>${datos.nombre}</div>
-        <div class="dato-linea"><strong>Cédula</strong>${datos.cedula}</div>
+        <div class="dato-linea"><strong>Documento</strong>${datos.cedula}</div>
         <div class="dato-linea"><strong>Entrada comprada</strong>${datos.tipo_entrada}</div>
         <div class="dato-linea"><strong>Cantidad</strong>${datos.cantidad} entrada(s)</div>
 <div class="dato-linea"><strong>Total pagado</strong>$${parseFloat(datos.total).toFixed(2)}</div>
@@ -230,7 +231,40 @@ function descargarPDF() {
     });
   }, 500);
 }
+
+
+const parametros = new URLSearchParams(window.location.search);
+const codigoURL = parametros.get("codigo");
+
+if (codigoURL) {
+  document.getElementById("busqueda").value = codigoURL;
+  buscarEntrada();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </script>
+
+
+
+
+
+
 
 </body>
 </html>
